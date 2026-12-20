@@ -1,31 +1,5 @@
-cells = [
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
-]
+import data
+import turn
 
-playerX = 1
-playerY = 1
+turn.turn()
 
-
-for y in range(len(cells)):
-    for x in range(len(cells[y])):
-        if cells[y][x] == 1:
-            p = "W"
-        else:
-            p = "E"
-        
-        if x == playerX and y == playerY:
-            p = "P"
-            
-        print(p, end=" ")
-    print("")
-
-input("> ")
