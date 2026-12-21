@@ -13,3 +13,9 @@ cells = [
 
 playerX = 1
 playerY = 1
+
+surroundings = [
+    ["0", "0", "0"],
+    ["0", "p", "0"],
+    ["0", "0", "0"]
+]
