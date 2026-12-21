@@ -1,20 +1,27 @@
 import data
 
 def drawMap():
-    print("The Dungeon Map:")
-    print(" ")
+    print("The Dungeon Map:\n")
+
     for y in range(len(data.cells)):
         for x in range(len(data.cells[y])):
-            if data.cells[y][x] == "w":
-                p = "W"
-            elif data.cells[y][x] == "e":
-                p = "E"
-            else:
-                p = "U"
-            
+
             if x == data.playerX and y == data.playerY:
-                p = "P"
-                
-            print(p, end=" ")
-        print("")
-    print(" ")
+                tile = "\033[92m P \033[0m"
+
+            elif data.cells[y][x] == "w":
+                tile = "\033[90m███\033[0m"
+
+            elif data.cells[y][x] == "e":
+                tile = "\033[37m · \033[0m"
+
+            elif data.cells[y][x] == "d":
+                tile = "\033[93m D \033[0m"
+            else:
+                tile = "U"
+
+            print(tile, end="")
+
+        print()
+
+    print()
