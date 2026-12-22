@@ -17,6 +17,8 @@ def drawMap():
 
             elif data.cells[y][x] == "d":
                 tile = "\033[93m D \033[0m"
+            elif data.cells[y][x] == "i":
+                tile = "\033[37m o \033[0m"
             else:
                 tile = "U"
 

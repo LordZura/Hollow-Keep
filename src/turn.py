@@ -4,6 +4,8 @@ import os
 import sys
 import tty
 import termios
+import random
+
 
 def checkInput():
     os.system("clear")
@@ -16,13 +18,18 @@ def checkInput():
     choice = input("> ")
 
     if choice == "1":
-        MoveTurn()
+        moveTurn()
+    elif choice == "2":
+        inventory()
         
     if choice == "test":
         print(data.surroundings[2][1])
 
+def inventory():
+    print(data.inventory)
 
-def MoveTurn():
+
+def moveTurn():
     os.system("clear")
 
     functions.drawMap()
@@ -50,7 +57,7 @@ def MoveTurn():
         os.system("clear")
         print("Please choose existing item...")
         input("> ")
-        MoveTurn()
+        moveTurn()
 
 def turn():
     message = ""
@@ -86,16 +93,35 @@ def turn():
         else:
             message = ""
 
+def openLoot():
+    randomLoot = random.randint(0, len(data.possibleLoot))
+
+    data.inventory.append(randomLoot)
+    
+
+def revertItem(x, y):
+    data.cells[y][x] = "e"
+
 
 def checkSurroundings(i):
+    global x, y
+
     if i == "1":
         nextCell = data.surroundings[1][0]
+        x = data.playerX - 1
+        y = data.playerY
     elif i == "2":
         nextCell = data.surroundings[0][1]
+        x = data.playerX
+        y = data.playerY - 1
     elif i == "3":
         nextCell = data.surroundings[1][2]
+        x = data.playerX + 1
+        y = data.playerY
     elif i == "4":
         nextCell = data.surroundings[2][1]
+        x = data.playerX
+        y = data.playerY + 1
     else:
         return False
 
@@ -103,6 +129,16 @@ def checkSurroundings(i):
         print("You can't move there. There's a wall!")
         input("> ")
         return False
+    elif nextCell == "i":
+        print("You have found loot! open it?")
+        print("1. yes")
+        print("2. no..?")
+        choice = input(">")
+        if choice == "1":
+            openLoot()
+            revertItem(x, y)
+        elif choice == "2":
+            print("huh... no?")
 
     return True
 
