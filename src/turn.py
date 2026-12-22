@@ -1,6 +1,9 @@
 import functions
 import data
 import os
+import sys
+import tty
+import termios
 
 def checkInput():
     os.system("clear")
@@ -49,11 +52,40 @@ def MoveTurn():
         input("> ")
         MoveTurn()
 
-
 def turn():
-    functions.drawMap()
-    setSurroundings()
-    checkInput()
+    message = ""
+
+    while True:
+        os.system("clear")
+
+        setSurroundings()
+        functions.drawMap()
+
+        print("WASD to move | Q to quit")
+
+        if message:
+            print(message)
+
+        choice = getKey()
+
+        if choice == "a":
+            moved = Move("1")
+        elif choice == "w":
+            moved = Move("2")
+        elif choice == "d":
+            moved = Move("3")
+        elif choice == "s":
+            moved = Move("4")
+        elif choice == "q":
+            break
+        else:
+            continue
+
+        if moved == False:
+            message = "You can't move there!"
+        else:
+            message = ""
+
 
 def checkSurroundings(i):
     if i == "1":
@@ -85,13 +117,11 @@ def setSurroundings():
         [data.cells[data.playerY][left], "p", data.cells[data.playerY][right]],
         [data.cells[down][left], data.cells[down][data.playerX], data.cells[down][right]]
     ]
-
 def Move(i):
     setSurroundings()
 
     if checkSurroundings(i) == False:
-        turn()
-        return
+        return False
 
     if i == "1":
         data.playerX -= 1
@@ -102,6 +132,15 @@ def Move(i):
     elif i == "4":
         data.playerY += 1
 
-    setSurroundings()
+    return True
 
-    turn()
+def getKey():
+    oldSettings = termios.tcgetattr(sys.stdin)
+
+    try:
+        tty.setcbreak(sys.stdin.fileno())
+        key = sys.stdin.read(1)
+    finally:
+        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, oldSettings)
+
+    return key.lower()
