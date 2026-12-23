@@ -1,3 +1,5 @@
+from types import BuiltinMethodType
+from typing import clear_overloads
 import functions
 import data
 import os
@@ -10,26 +12,42 @@ import random
 def inventory():
     print(data.inventory)
 
-def enemyLogic():
-    for enemy in data.enemies:
-        x = enemy[1]
-        y = enemy[2]
 
-        newX = x
-        newY = y
+def enemyLogic(condition):
+    if condition:
+        pDamage = data.playerStats['damage'] + data.equippedWeaponDamage
+        pHealth = data.playerStats['health']
 
-        if x < data.playerX:
-            newX = x + 1
-        elif x > data.playerX:
-            newX = x - 1
-        elif y < data.playerY:
-            newY = y + 1
-        elif y > data.playerY:
-            newY = y - 1
+        for enemy in data.enemies:
+            if enemy[1] == x and enemy[2] == y:
+                enemy[0] -= pDamage
 
-        if data.cells[newY][newX] != "w":
-            enemy[1] = newX
-            enemy[2] = newY
+                print("You attacked the enemy for", pDamage, "damage!")
+                print("Enemy health:", enemy[0])
+
+                if enemy[0] <= 0:
+                    print("You defeated the enemy!")
+                    data.enemies.remove(enemy)
+                    input("> ")
+                    return True
+
+                enemyDamage = 5
+                pHealth -= enemyDamage
+
+                data.playerStats['health'] = pHealth
+
+                print("The enemy attacked you for", enemyDamage, "damage!")
+                print("Your health:", pHealth)
+
+                input("> ")
+                return False
+
+    else:
+        print("You decided to leave the enemy alone.")
+        input("> ")
+        return False
+
+    return False
 
 
 def turn():
@@ -42,6 +60,8 @@ def turn():
         functions.drawMap()
 
         print("WASD to move | I to open inventory | Q to quit")
+        print("Health:", data.playerStats['health'])
+        print("Damage:", data.playerStats['damage'] + data.equippedWeaponDamage)
 
         if message:
             print(message)
@@ -65,16 +85,34 @@ def turn():
         else:
             continue
 
+        if data.playerStats['health'] <= 0:
+            os.system("clear")
+            print("You have been defeated!")
+            input("> ")
+            break
+
         if moved == False:
             message = "You can't move there!"
         else:
             message = ""
-            enemyLogic()
+
 
 def openLoot():
     randomLoot = random.randint(0, len(data.possibleLoot) - 1)
 
-    data.inventory.append(data.possibleLoot[randomLoot])
+    loot = data.possibleLoot[randomLoot]
+
+    data.inventory.append(loot)
+
+    print("You found", loot[0], "with", loot[1], "damage!")
+
+    if loot[1] > data.equippedWeaponDamage:
+        data.equippedWeaponDamage = loot[1]
+        print("You equipped it!")
+    else:
+        print("Your current weapon is stronger.")
+
+    input("> ")
 
 
 def revertItem(x, y):
@@ -107,18 +145,42 @@ def checkSurroundings(i):
         print("You can't move there. There's a wall!")
         input("> ")
         return False
+
     elif nextCell == "i":
         print("You have found loot! open it?")
         print("1. yes")
         print("2. no..?")
-        choice = input(">")
+        choice = input("> ")
+
         if choice == "1":
             openLoot()
             revertItem(x, y)
         elif choice == "2":
             print("huh... no?")
 
+    else:
+        hasEnemy = False
+
+        for enemy in data.enemies:
+            if enemy[1] == x and enemy[2] == y:
+                hasEnemy = True
+                break
+
+        if hasEnemy:
+            print("You have encountered an Enemy! Attack it?")
+            print("1. yes")
+            print("2. no")
+            choice = input("> ")
+
+            if choice == "1":
+                return enemyLogic(True)
+            elif choice == "2":
+                return enemyLogic(False)
+            else:
+                return False
+
     return True
+
 
 def setSurroundings():
     left = data.playerX - 1
@@ -131,6 +193,7 @@ def setSurroundings():
         [data.cells[data.playerY][left], "p", data.cells[data.playerY][right]],
         [data.cells[down][left], data.cells[down][data.playerX], data.cells[down][right]]
     ]
+
 
 def Move(i):
     setSurroundings()
@@ -148,6 +211,7 @@ def Move(i):
         data.playerY += 1
 
     return True
+
 
 def getKey():
     oldSettings = termios.tcgetattr(sys.stdin)

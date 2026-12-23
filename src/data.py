@@ -25,15 +25,26 @@ surroundings = [
 ]
 
 inventory = [
-
+    ["none", 0]
 ]
 
 possibleLoot = [
-    "wooden sword",
-    "stone sword",
-    "iron sword"
+    ["wooden sword", 5],
+    ["wooden sword", 10],
+    ["wooden sword", 15]
 ]
 
 enemies = [
-    [1, 4, 4]
+    [25, 8, 3],
+    [25, 4, 7],
+    [25, 8, 8],
+    [25, 18, 11],
+    [25, 9, 7]
 ]
+
+playerStats = {
+    "damage": 10,
+    "health": 100,
+}
+
+equippedWeaponDamage = 0
