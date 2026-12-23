@@ -7,57 +7,30 @@ import termios
 import random
 
 
-def checkInput():
-    os.system("clear")
-
-    functions.drawMap()
-
-    print("Choose your action:")
-    print("1. Move")
-    print("2. Check Inventory")
-    choice = input("> ")
-
-    if choice == "1":
-        moveTurn()
-    elif choice == "2":
-        inventory()
-        
-    if choice == "test":
-        print(data.surroundings[2][1])
-
 def inventory():
     print(data.inventory)
 
+def enemyLogic():
+    for enemy in data.enemies:
+        x = enemy[1]
+        y = enemy[2]
 
-def moveTurn():
-    os.system("clear")
+        newX = x
+        newY = y
 
-    functions.drawMap()
+        if x < data.playerX:
+            newX = x + 1
+        elif x > data.playerX:
+            newX = x - 1
+        elif y < data.playerY:
+            newY = y + 1
+        elif y > data.playerY:
+            newY = y - 1
 
-    print("You chose to move. but where to?")
-    print("1. Left")
-    print("2. Up")
-    print("3. Right")
-    print("4. Down")
-    print("0. Return...")
+        if data.cells[newY][newX] != "w":
+            enemy[1] = newX
+            enemy[2] = newY
 
-    choice = input("> ")
-
-    if choice == "1":
-        Move("1")
-    elif choice == "2":
-        Move("2")
-    elif choice == "3":
-        Move("3")
-    elif choice == "4":
-        Move("4")
-    elif choice == "0":
-        turn()
-    else:
-        os.system("clear")
-        print("Please choose existing item...")
-        input("> ")
-        moveTurn()
 
 def turn():
     message = ""
@@ -68,7 +41,7 @@ def turn():
         setSurroundings()
         functions.drawMap()
 
-        print("WASD to move | Q to quit")
+        print("WASD to move | I to open inventory | Q to quit")
 
         if message:
             print(message)
@@ -83,6 +56,10 @@ def turn():
             moved = Move("3")
         elif choice == "s":
             moved = Move("4")
+        elif choice == "i":
+            inventory()
+            input("> ")
+            continue
         elif choice == "q":
             break
         else:
@@ -92,12 +69,13 @@ def turn():
             message = "You can't move there!"
         else:
             message = ""
+            enemyLogic()
 
 def openLoot():
-    randomLoot = random.randint(0, len(data.possibleLoot))
+    randomLoot = random.randint(0, len(data.possibleLoot) - 1)
 
-    data.inventory.append(randomLoot)
-    
+    data.inventory.append(data.possibleLoot[randomLoot])
+
 
 def revertItem(x, y):
     data.cells[y][x] = "e"
@@ -153,6 +131,7 @@ def setSurroundings():
         [data.cells[data.playerY][left], "p", data.cells[data.playerY][right]],
         [data.cells[down][left], data.cells[down][data.playerX], data.cells[down][right]]
     ]
+
 def Move(i):
     setSurroundings()
 

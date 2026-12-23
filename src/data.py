@@ -25,11 +25,15 @@ surroundings = [
 ]
 
 inventory = [
-    
+
 ]
 
 possibleLoot = [
     "wooden sword",
     "stone sword",
     "iron sword"
+]
+
+enemies = [
+    [1, 4, 4]
 ]
